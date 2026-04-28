@@ -1,0 +1,128 @@
+# 危险驾驶行为检测系统配置文件
+
+# 系统基本配置
+system:
+  name: "危险驾驶行为检测系统"
+  version: "1.0.0"
+  debug: false
+
+# 视频源配置
+video_source:
+  # 实时摄像头索引，0为默认摄像头
+  camera_index: 0
+  # 视频宽度
+  width: 640
+  # 视频高度
+  height: 480
+  # 帧率
+  fps: 30
+
+# 检测模型配置
+detection:
+  # YOLO模型路径
+  yolo_model: "yolov8n.pt"
+  # 置信度阈值
+  confidence_threshold: 0.5
+  # 非极大值抑制阈值
+  iou_threshold: 0.45
+  
+  # 疲劳检测参数
+  fatigue:
+    # 眼睛闭合持续帧数阈值
+    eye_closed_frames: 15
+    # 打哈欠张嘴程度阈值
+    yawn_threshold: 0.6
+    # PERCLOS阈值（闭眼帧数占比）
+    perclos_threshold: 0.4
+    
+  # 分心检测参数
+  distraction:
+    # 头部偏转角度阈值（度）
+    head_pitch_threshold: 30
+    head_yaw_threshold: 30
+    # 视线偏离持续帧数
+    gaze_off_frames: 30
+
+# 预警系统配置
+alert:
+  # 语音预警
+  voice:
+    enabled: true
+    # 语速（每分钟字数）
+    rate: 150
+    # 音量（0.0-1.0）
+    volume: 0.8
+    
+  # 弹窗/视觉预警
+  visual:
+    enabled: true
+    # 预警框颜色（BGR）
+    box_color: [0, 0, 255]
+    # 预警文字颜色
+    text_color: [255, 255, 255]
+    # 预警等级颜色
+    level_colors:
+      low: [0, 255, 0]    # 绿色
+      medium: [0, 255, 255]  # 黄色
+      high: [0, 0, 255]     # 红色
+    
+  # 预警消息
+  messages:
+    fatigue: "检测到疲劳驾驶，请停车休息！"
+    phone: "检测到接打电话，请注意安全！"
+    smoking: "检测到抽烟行为，请注意安全！"
+    no_seatbelt: "请系好安全带！"
+    distraction: "检测到分心驾驶，请注意前方！"
+
+# 数据存储配置
+storage:
+  # 数据库配置
+  database:
+    # 数据库类型：sqlite, mysql, postgresql
+    type: "sqlite"
+    # SQLite数据库路径
+    sqlite_path: "data/database/driver_monitor.db"
+    # MySQL/PostgreSQL配置（如果使用）
+    host: "localhost"
+    port: 3306
+    username: "root"
+    password: ""
+    database: "driver_monitor"
+    
+  # 文件存储配置
+  files:
+    # 告警截图存储路径
+    screenshots: "data/alerts/screenshots"
+    # 告警视频片段存储路径
+    videos: "data/alerts/videos"
+    # 日志文件路径
+    logs: "data/logs"
+    
+  # 数据保留天数
+  retention_days: 30
+
+# 后台管理系统配置
+admin:
+  # 服务端口
+  port: 5000
+  # 主机地址
+  host: "0.0.0.0"
+  # 管理员默认账号
+  default_admin:
+    username: "admin"
+    password: "admin123"
+  # JWT密钥
+  secret_key: "driver_monitor_secret_key_2024"
+  # Token有效期（小时）
+  token_expiry: 24
+
+# 日志配置
+logging:
+  # 日志级别：DEBUG, INFO, WARNING, ERROR, CRITICAL
+  level: "INFO"
+  # 日志格式
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  # 最大文件大小（MB）
+  max_file_size: 10
+  # 备份文件数量
+  backup_count: 5
