@@ -59,11 +59,14 @@ def main():
   # 检测图片
   python run.py --mode image --source image.jpg
   
-  # 启动后台管理服务
-  python run.py --server
+  # 启动后台管理服务（安全增强版，推荐）
+  python run.py --server --secure
   
   # 启动后台管理服务（指定端口）
-  python run.py --server --port 8080
+  python run.py --server --secure --port 8080
+  
+  # 启动旧版后台管理服务（不推荐）
+  python run.py --server
         '''
     )
     
@@ -71,7 +74,7 @@ def main():
     parser.add_argument('--config', '-c', default='config.yaml',
                        help='配置文件路径 (默认: config.yaml)')
     parser.add_argument('--debug', '-d', action='store_true',
-                       help='调试模式')
+                       help='调试模式（生产环境不推荐）')
     
     # 运行模式
     parser.add_argument('--mode', '-m', default='realtime',
@@ -83,6 +86,8 @@ def main():
     # 服务器模式参数
     parser.add_argument('--server', action='store_true',
                        help='启动后台管理服务器')
+    parser.add_argument('--secure', action='store_true',
+                       help='使用安全增强版服务器（推荐）')
     parser.add_argument('--port', '-p', type=int, default=None,
                        help='服务器端口')
     
@@ -94,19 +99,49 @@ def main():
     # 确定运行模式
     if args.server or args.mode == 'server':
         # 启动后台管理服务器
-        print("启动后台管理服务器...")
-        from admin_server import AdminServer
-        
-        server = AdminServer(args.config)
-        
-        if args.port:
-            server.port = args.port
-        
-        print(f"服务器地址: http://{server.host}:{server.port}")
-        print(f"默认管理员账号: admin / admin123")
-        print("按 Ctrl+C 停止服务器")
-        
-        server.run(debug=args.debug)
+        if args.secure:
+            print("=" * 60)
+            print("启动安全增强版后台管理服务器...")
+            print("=" * 60)
+            print("安全特性:")
+            print("  - JWT 令牌认证（访问令牌 + 刷新令牌）")
+            print("  - bcrypt 密码哈希存储")
+            print("  - 请求频率限制（防暴力破解）")
+            print("  - 输入参数校验")
+            print("  - 路径安全检查（防目录遍历）")
+            print("  - 统一 UTC 时间")
+            print("  - 详细操作日志记录")
+            print("=" * 60)
+            
+            from admin_server_secure import SecureAdminServer
+            
+            server = SecureAdminServer(args.config)
+            
+            if args.port:
+                server.port = args.port
+            
+            print(f"服务器地址: http://{server.host}:{server.port}")
+            print(f"默认管理员账号: admin / Admin@123456")
+            print("注意：首次登录后请立即修改密码！")
+            print("按 Ctrl+C 停止服务器")
+            print("=" * 60)
+            
+            server.run(debug=args.debug)
+        else:
+            print("警告：使用旧版服务器，建议添加 --secure 参数使用安全增强版")
+            print("启动后台管理服务器...")
+            from admin_server import AdminServer
+            
+            server = AdminServer(args.config)
+            
+            if args.port:
+                server.port = args.port
+            
+            print(f"服务器地址: http://{server.host}:{server.port}")
+            print(f"默认管理员账号: admin / admin123")
+            print("按 Ctrl+C 停止服务器")
+            
+            server.run(debug=args.debug)
         
     else:
         # 启动检测系统

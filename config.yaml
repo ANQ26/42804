@@ -116,6 +116,71 @@ admin:
   # Token有效期（小时）
   token_expiry: 24
 
+# 安全配置
+security:
+  # 密码安全配置
+  password:
+    # 最小长度
+    min_length: 8
+    # 最大长度
+    max_length: 128
+    # 需要的字符类别数量（大小写字母、数字、特殊字符）
+    required_categories: 3
+    # 密码哈希轮次（bcrypt）
+    bcrypt_rounds: 12
+  
+  # JWT配置
+  jwt:
+    # 密钥（建议使用环境变量或密钥管理服务）
+    # 可以通过环境变量 JWT_SECRET_KEY 覆盖
+    secret_key: "driver_monitor_jwt_secret_key_2024_secure"
+    # 访问令牌有效期（小时）
+    access_token_expiry: 1
+    # 刷新令牌有效期（小时）
+    refresh_token_expiry: 168
+    # 算法
+    algorithm: "HS256"
+  
+  # 请求频率限制
+  rate_limit:
+    # 登录接口限制（每分钟）
+    login:
+      max_requests: 5
+      window_seconds: 60
+    # 通用接口限制（每分钟）
+    general:
+      max_requests: 100
+      window_seconds: 60
+    # 管理员接口限制（每分钟）
+    admin:
+      max_requests: 50
+      window_seconds: 60
+  
+  # 文件访问安全
+  file_access:
+    # 允许的文件扩展名
+    allowed_extensions:
+      - ".jpg"
+      - ".jpeg"
+      - ".png"
+      - ".gif"
+      - ".mp4"
+      - ".avi"
+      - ".pdf"
+      - ".log"
+      - ".json"
+    # 禁止的文件名模式
+    forbidden_patterns:
+      - ".."
+      - "/"
+      - "\\"
+      - ":"
+      - "*"
+      - "?"
+      - "<"
+      - ">"
+      - "|"
+
 # 日志配置
 logging:
   # 日志级别：DEBUG, INFO, WARNING, ERROR, CRITICAL
@@ -126,3 +191,5 @@ logging:
   max_file_size: 10
   # 备份文件数量
   backup_count: 5
+  # 是否记录敏感操作日志
+  log_sensitive_operations: true
